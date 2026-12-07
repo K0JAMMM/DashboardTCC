@@ -5,7 +5,7 @@
 import { db } from "./db.js";
 
 const NTFY_SERVER = process.env.NTFY_SERVER || "https://ntfy.sh";
-const NTFY_TOPIC = process.env.NTFY_TOPIC || "tcc-hvac-alertas";
+const NTFY_TOPIC = process.env.NTFY_TOPIC || "tcc-hvac-kaue-alertas";
 const NTFY_ENABLED = process.env.NTFY_ENABLED !== "false";
 
 // Insere uma LEITURA_SENSOR e avalia os limites da sala do sensor.

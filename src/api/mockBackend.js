@@ -19,7 +19,7 @@ let thresholds = {};
 let ntfyConfig = {
   enabled: true,
   server: "https://ntfy.sh",
-  topic: "tcc-hvac-alertas",
+  topic: "tcc-hvac-kaue-alertas", // topico UNICO (broker ntfy publico) - assine este no app
   minLevel: "atencao", // atencao | critico
 };
 
@@ -166,35 +166,68 @@ function pushAlert(level, tipo, mensagem, salaId) {
   logEvento("alerta", `[${level.toUpperCase()}] ${mensagem}`, { salaId, origem: "sistema" });
 }
 
-// Simula o POST que o backend faria para o ntfy.sh.
+// Envia o alerta para o ntfy.sh (POST real) e registra no log da tela.
 function sendToNtfy(alert) {
   if (!ntfyConfig.enabled) return;
   if (levelRank(alert.level) < levelRank(ntfyConfig.minLevel)) return;
+
+  const critico = alert.level === "critico";
   const entry = {
     id: alert.id,
     ts: alert.ts,
     url: `${ntfyConfig.server}/${ntfyConfig.topic}`,
-    priority: alert.level === "critico" ? "urgent" : "high",
-    title: alert.level === "critico" ? "HVAC - ALARME CRITICO" : "HVAC - Atencao",
+    priority: critico ? "urgent" : "high",
+    title: critico ? "HVAC - ALARME CRITICO" : "HVAC - Atencao",
     message: alert.mensagem,
-    tags: alert.level === "critico" ? ["rotating_light"] : ["warning"],
+    tags: critico ? ["rotating_light"] : ["warning"],
   };
   ntfyLog = [entry, ...ntfyLog].slice(0, 50);
-  // No backend real:  POST https://ntfy.sh/<topic>  (body = message, headers Title/Priority/Tags)
+
+  // POST real para o ntfy.sh (publicacao via JSON - evita problemas de CORS).
+  // Chega como notificacao no celular/navegador de quem assina o topico.
+  try {
+    fetch(ntfyConfig.server, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic: ntfyConfig.topic,
+        message: alert.mensagem,
+        title: entry.title,
+        priority: critico ? 5 : 4, // 5 = urgente, 4 = alta
+        tags: entry.tags,
+      }),
+    }).catch(() => {});
+  } catch {
+    /* ignora falha de rede */
+  }
 }
 
 function evaluateAlerts() {
   rooms.forEach((r) => {
     const st = roomStatus(r);
     const t = thresholds[r.id] || defaultThresholds();
-    // Temperatura
+    // Temperatura (critico = fora da faixa; atencao = proximo do limite)
     if (st.temperatura === STATUS.CRITICO) {
       pushAlert("critico", "temperatura", `${r.nome}: temperatura ${r.temperatura.toFixed(1)}C fora da faixa (${t.temperatura.min}-${t.temperatura.max}C)`, r.id);
-    } else clearAlertKey(`${r.id}:temperatura:critico`);
-    // Umidade
+      clearAlertKey(`${r.id}:temperatura:atencao`);
+    } else if (st.temperatura === STATUS.ATENCAO) {
+      pushAlert("atencao", "temperatura", `${r.nome}: temperatura ${r.temperatura.toFixed(1)}C proxima do limite (faixa ${t.temperatura.min}-${t.temperatura.max}C)`, r.id);
+      clearAlertKey(`${r.id}:temperatura:critico`);
+    } else {
+      clearAlertKey(`${r.id}:temperatura:critico`);
+      clearAlertKey(`${r.id}:temperatura:atencao`);
+    }
+    // Umidade (critico = fora da faixa; atencao = proximo do limite)
     if (st.umidade === STATUS.CRITICO) {
       pushAlert("critico", "umidade", `${r.nome}: umidade ${r.umidade.toFixed(0)}% fora da faixa (${t.umidade.min}-${t.umidade.max}%)`, r.id);
-    } else clearAlertKey(`${r.id}:umidade:critico`);
+      clearAlertKey(`${r.id}:umidade:atencao`);
+    } else if (st.umidade === STATUS.ATENCAO) {
+      pushAlert("atencao", "umidade", `${r.nome}: umidade ${r.umidade.toFixed(0)}% proxima do limite (faixa ${t.umidade.min}-${t.umidade.max}%)`, r.id);
+      clearAlertKey(`${r.id}:umidade:critico`);
+    } else {
+      clearAlertKey(`${r.id}:umidade:critico`);
+      clearAlertKey(`${r.id}:umidade:atencao`);
+    }
     // CO2 / qualidade do ar
     if (st.co2 === STATUS.CRITICO) {
       pushAlert("critico", "co2", `${r.nome}: CO2 ${r.co2.toFixed(0)} ppm acima do limite (${t.co2.critical} ppm)`, r.id);
