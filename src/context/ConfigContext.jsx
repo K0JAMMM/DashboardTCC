@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { api } from "../api/client.js";
 import { createMqttLive, DEFAULT_URL, DEFAULT_TOPIC } from "../api/mqttLive.js";
+import { tocarAlarme } from "../alarm.js";
+
+// severidade da sala: 0 normal, 1 atencao, 2 critico
+function severidadeSala(sala) {
+  const v = Object.values(sala.status || {});
+  if (v.includes("critico")) return 2;
+  if (v.includes("atencao")) return 1;
+  return 0;
+}
 
 const ConfigContext = createContext(null);
 
@@ -22,6 +31,7 @@ export function ConfigProvider({ children }) {
   });
   const [liveStatus, setLiveStatus] = useState({ connected: false, connecting: false, lastData: null, lastTs: null, error: null });
   const mqttRef = useRef(null);
+  const sevAnterior = useRef(null); // severidade anterior por sala (para detectar transicao)
 
   const refresh = useCallback(async () => {
     try {
@@ -45,6 +55,30 @@ export function ConfigProvider({ children }) {
       clearInterval(id);
     };
   }, [refresh]);
+
+  // Toca o alarme quando uma sala ENTRA em atencao/critico (transicao de estado).
+  useEffect(() => {
+    if (!state?.salas) return;
+    const atual = {};
+    for (const sala of state.salas) atual[sala.id] = severidadeSala(sala);
+
+    // primeira leitura: so registra, nao dispara (evita alarme ao abrir a pagina)
+    if (sevAnterior.current === null) {
+      sevAnterior.current = atual;
+      return;
+    }
+
+    let maior = 0;
+    for (const sala of state.salas) {
+      const antes = sevAnterior.current[sala.id] ?? 0;
+      if (atual[sala.id] > antes && atual[sala.id] >= 1) {
+        maior = Math.max(maior, atual[sala.id]); // 1 atencao, 2 critico
+      }
+    }
+    if (maior >= 1) tocarAlarme(maior === 2 ? "critico" : "atencao", 5000);
+
+    sevAnterior.current = atual;
+  }, [state]);
 
   // Ponte MQTT: quando habilitada, assina o broker e injeta as leituras do ESP
   // na sala-alvo (que passa a NAO ser simulada). Reconecta quando a config muda.

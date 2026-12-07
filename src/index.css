@@ -49,7 +49,7 @@ a {
 }
 
 .sidebar {
-  background: var(--color-primary);
+  background: #9E9E9E;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -230,6 +230,44 @@ a {
   justify-content: space-between;
   padding: 14px 16px;
   border-bottom: 1px solid var(--color-border);
+  transition: background 0.3s;
+}
+
+/* Cabecalho colorido conforme o status da sala */
+.room__head--atencao {
+  background: var(--color-warning);
+  border-bottom-color: transparent;
+}
+.room__head--critico {
+  background: var(--color-critical);
+  border-bottom-color: transparent;
+}
+.room__head--atencao .room__name,
+.room__head--atencao .room__sub,
+.room__head--atencao .room__sub strong {
+  color: #543c00;
+}
+.room__head--critico .room__name,
+.room__head--critico .room__sub,
+.room__head--critico .room__sub strong {
+  color: #ffffff;
+}
+/* o badge de status vira um chip branco para nao sumir no fundo colorido */
+.room__head--atencao .badge,
+.room__head--critico .badge {
+  background: #ffffff;
+}
+.room__head--atencao .badge {
+  color: #543c00;
+}
+.room__head--critico .badge {
+  color: var(--color-critical);
+}
+.room__head--atencao .badge::before {
+  background: #543c00;
+}
+.room__head--critico .badge::before {
+  background: var(--color-critical);
 }
 
 .room__name {

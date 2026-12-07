@@ -36,16 +36,6 @@ export default function DashboardPage() {
 
   return (
     <>
-      {state.conexao?.fonte === "MOCK" && (
-        <div className="banner">
-          <span>ℹ️</span>
-          <span>
-            Exibindo <strong>dados simulados</strong>. Ajuste os controles (VAV, climatizadores, luzes) para ver o
-            sistema reagir e os alertas dispararem. Para usar o Arduino real, configure <code>VITE_API_MODE=real</code>.
-          </span>
-        </div>
-      )}
-
       <div className="stat-row">
         <Stat label="Salas monitoradas" value={salas.length} />
         <Stat label="Salas em atencao" value={atencao} color={atencao ? palette.warning : palette.text} />

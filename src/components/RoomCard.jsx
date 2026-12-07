@@ -7,7 +7,7 @@ function Metric({ label, icon, value, unit, status, digits = 1 }) {
   return (
     <div className="metric">
       <div className="metric__label">
-        <span>{icon}</span> {label}
+        {label}
       </div>
       <div className="metric__value" style={{ color: statusColor[status] }}>
         {Number(value).toFixed(digits)}
@@ -50,9 +50,12 @@ export default function RoomCard({ room, climatizador }) {
   const motivo = MOTIVO[room.vav.motivo] || MOTIVO.estavel;
   const barColor = room.vav.estado === "falha" ? "var(--color-critical)" : motivo.cor;
 
+  const headClasse =
+    overall === STATUS.CRITICO ? "room__head room__head--critico" : overall === STATUS.ATENCAO ? "room__head room__head--atencao" : "room__head";
+
   return (
     <div className="room">
-      <div className="room__head">
+      <div className={headClasse}>
         <div>
           <div className="room__name">
             {room.nome}

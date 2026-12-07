@@ -19,7 +19,7 @@ const vazio = db.prepare("SELECT COUNT(*) AS c FROM CLIMATIZADOR").get().c === 0
 if (vazio) seed();
 
 function seed() {
-  const insClima = db.prepare("INSERT INTO CLIMATIZADOR (nome, status, capacidade) VALUES (?, ?, ?)");
+  const insClima = db.prepare("INSERT INTO CLIMATIZADOR (nome, stauts, capacidade) VALUES (?, ?, ?)");
   const insSala = db.prepare("INSERT INTO SALA (nome, andar, status, id_climatizador) VALUES (?, ?, ?, ?)");
   const insVav = db.prepare("INSERT INTO VAV (status, abertura, vazao_ar, id_sala) VALUES (?, ?, ?, ?)");
   const insSensor = db.prepare("INSERT INTO SENSOR (tipo, unidade, status, id_sala) VALUES (?, ?, ?, ?)");

@@ -1,6 +1,6 @@
 import { STATUS } from "../theme.js";
 
-const HISTORY_POINTS = 60; // ~ ultimos pontos por sala/metrica
+const HISTORY_POINTS = 200; // ~10 min de historico (200 pontos x 3s = 600s)
 const TICK_MS = 3000;
 
 

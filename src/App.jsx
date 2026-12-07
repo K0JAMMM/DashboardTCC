@@ -10,10 +10,10 @@ function Sidebar({ alertCount }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <span style={{ fontSize: 22 }}>❄️</span>
+        <span style={{ fontSize: 22 }}></span>
         <div>
           HVAC Supervisao
-          <small>AUTOMACAO PREDIAL · TCC</small>
+          <small>BMS · TCC</small>
         </div>
       </div>
       <NavLink to="/" end className="nav-link">
@@ -25,7 +25,7 @@ function Sidebar({ alertCount }) {
       <NavLink to="/alertas" className="nav-link">
         <span className="ico">🔔</span> Alertas
         {alertCount > 0 && (
-          <span className="pill" style={{ marginLeft: "auto", background: "#fff", color: "#0F4C81" }}>
+          <span className="pill" style={{ marginLeft: "auto", background: "#D64545", color: "#fff" }}>
             {alertCount}
           </span>
         )}
@@ -45,14 +45,13 @@ function Sidebar({ alertCount }) {
 }
 
 function Topbar({ title }) {
-  const { state, mode } = useSystem();
+  const { state } = useSystem();
   const online = state?.conexao?.online;
   const ts = state?.timestamp ? new Date(state.timestamp).toLocaleTimeString("pt-BR") : "--";
   return (
     <header className="topbar">
       <h1>{title}</h1>
       <div className="topbar__meta">
-        <span className="tag-source">{mode === "mock" ? "DADOS SIMULADOS" : "BACKEND REAL"}</span>
         <span>Atualizado: {ts}</span>
         <span className={`conn-dot ${online ? "" : "offline"}`}>{online ? "Online" : "Offline"}</span>
       </div>

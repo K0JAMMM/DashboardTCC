@@ -115,17 +115,19 @@ export default function SensorAoVivoPage() {
         </div>
       ) : (
         <>
-          <div className="section-title">DHT22 e CO₂ (indo para {salaNome})</div>
+          <div className="section-title">AM2301 — temperatura e umidade (indo para {salaNome})</div>
           <div className="stat-row">
-            <Card label="Temperatura (DHT22)" icon="🌡️" value={d.temperature} unit="°C" status={stFaixa(d.temperature, REF.temperatura.min, REF.temperatura.max, 1)} destaque />
-            <Card label="Umidade (DHT22)" icon="💧" value={d.humidity} unit="%" digits={0} status={stFaixa(d.humidity, REF.umidade.min, REF.umidade.max, 5)} destaque />
-            <Card label="CO₂ (MQ-135)" icon="🫁" value={d.co2} unit="ppm" digits={0} status={stCo2(d.co2)} destaque />
+            <Card label="Temperatura (AM2301)" icon="🌡️" value={d.temperature} unit="°C" status={stFaixa(d.temperature, REF.temperatura.min, REF.temperatura.max, 1)} destaque />
+            <Card label="Umidade (AM2301)" icon="💧" value={d.humidity} unit="%" digits={0} status={stFaixa(d.humidity, REF.umidade.min, REF.umidade.max, 5)} destaque />
+            {d.co2 != null && (
+              <Card label="CO₂ (MQ-135)" icon="🫁" value={d.co2} unit="ppm" digits={0} status={stCo2(d.co2)} destaque />
+            )}
           </div>
 
           <div className="section-title">Outras leituras do ESP</div>
           <div className="stat-row">
-            <Card label="CO (MQ-7)" icon="💨" value={d.co} unit="ppm" digits={0} />
-            <Card label="PM2.5 (MQ-2)" icon="🌫️" value={d.pm25} unit="µg/m³" digits={0} />
+            {d.co != null && <Card label="CO (MQ-7)" icon="💨" value={d.co} unit="ppm" digits={0} />}
+            {d.pm25 != null && <Card label="PM2.5 (MQ-2)" icon="🌫️" value={d.pm25} unit="µg/m³" digits={0} />}
             <div className="stat">
               <div className="stat__label">Status do ESP</div>
               <div className="stat__value" style={{ fontSize: 20, color: d.status === 2 ? "var(--color-critical)" : d.status === 1 ? "var(--color-warning)" : "var(--color-success)" }}>

@@ -1,7 +1,9 @@
 import { mock, startSimulation } from "./mockBackend.js";
 
 const MODE = import.meta.env.VITE_API_MODE === "real" ? "real" : "mock";
-const BASE = import.meta.env.VITE_API_BASE || "/api";
+// Git Bash converte "/api" em "C:/Program Files/Git/api": so aceita caminho "/..." ou URL http(s).
+const RAW_BASE = import.meta.env.VITE_API_BASE || "/api";
+const BASE = /^(\/(?!\/)|https?:\/\/)/.test(RAW_BASE) ? RAW_BASE : "/api";
 
 if (MODE === "mock") startSimulation();
 
